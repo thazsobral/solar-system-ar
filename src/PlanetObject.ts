@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import * as xb from 'xrblocks';
 
 import type {ProceduralTextureCache} from './proceduralTextures.ts';
+import {applySpatialDepthOcclusion} from './SpatialDepthOcclusion.ts';
 import type {PlanetSpec} from './solarSystemData.ts';
 
 function applyRadialRingUVs(
@@ -67,11 +68,8 @@ export class PlanetObject extends xb.Script {
   private selected = false;
   private hovered = false;
   private haloPulse = 0;
-  private occlusionApplied = false;
 
   private readonly disposables: Array<{dispose(): void}> = [];
-  private readonly occludableMaterials: THREE.Material[] = [];
-  private readonly occludableMeshes: THREE.Object3D[] = [];
 
   constructor({spec, textures, onSelectPlanet}: PlanetObjectOptions) {
     super();
@@ -96,7 +94,7 @@ export class PlanetObject extends xb.Script {
     const orbitMat = new THREE.MeshBasicMaterial({
       color: spec.orbitColor,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.42,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
@@ -104,9 +102,8 @@ export class PlanetObject extends xb.Script {
     this.orbitRingMesh.name = `${spec.name} Orbit`;
     this.orbitRingMesh.xb = {pointerEvents: 'none'};
     this.orbitPlane.add(this.orbitRingMesh);
+    applySpatialDepthOcclusion(orbitMat);
     this.disposables.push(orbitGeom, orbitMat);
-    this.occludableMaterials.push(orbitMat);
-    this.occludableMeshes.push(this.orbitRingMesh);
 
     // Orbiting anchor
     this.planetAnchor.name = `${spec.name} Anchor`;
@@ -127,14 +124,14 @@ export class PlanetObject extends xb.Script {
     });
     this.planetMesh = new THREE.Mesh(planetGeom, planetMat);
     this.planetMesh.name = spec.name;
+    this.planetMesh.castShadow = true;
     this.planetMesh.xb = {pointerEvents: 'none'};
     this.axialGroup.add(this.planetMesh);
+    applySpatialDepthOcclusion(planetMat);
     this.disposables.push(planetGeom, planetMat);
-    this.occludableMaterials.push(planetMat);
-    this.occludableMeshes.push(this.planetMesh);
 
-    // Generous invisible hit volume for comfortable hand pinch / touch / click
-    const hitRadius = Math.max(spec.radius * 1.45, 0.048);
+    // Generous invisible hit volume for comfortable hand pinch / finger tap / click
+    const hitRadius = Math.max(spec.radius * 1.65, 0.068);
     const hitGeom = new THREE.SphereGeometry(hitRadius, 14, 10);
     const hitMat = new THREE.MeshBasicMaterial({
       colorWrite: false,
@@ -174,9 +171,8 @@ export class PlanetObject extends xb.Script {
       this.ringsMesh.name = `${spec.name} Rings`;
       this.ringsMesh.xb = {pointerEvents: 'none'};
       this.axialGroup.add(this.ringsMesh);
+      applySpatialDepthOcclusion(ringMat);
       this.disposables.push(ringGeom, ringMat);
-      this.occludableMaterials.push(ringMat);
-      this.occludableMeshes.push(this.ringsMesh);
     }
 
     // Optional Moon (Earth)
@@ -193,12 +189,12 @@ export class PlanetObject extends xb.Script {
       });
       this.moonMesh = new THREE.Mesh(moonGeom, moonMat);
       this.moonMesh.name = 'Lua';
+      this.moonMesh.castShadow = true;
       this.moonMesh.position.set(0.052, 0, 0);
       this.moonMesh.xb = {pointerEvents: 'none'};
       this.moonPivot.add(this.moonMesh);
+      applySpatialDepthOcclusion(moonMat);
       this.disposables.push(moonGeom, moonMat);
-      this.occludableMaterials.push(moonMat);
-      this.occludableMeshes.push(this.moonMesh);
     }
 
     // Selection / hover halo
@@ -218,9 +214,8 @@ export class PlanetObject extends xb.Script {
     this.selectionHalo.xb = {pointerEvents: 'none'};
     this.selectionHalo.add(new xb.FaceCamera({mode: 'spherical', smoothing: 1}));
     this.planetAnchor.add(this.selectionHalo);
+    applySpatialDepthOcclusion(haloMat);
     this.disposables.push(haloGeom, haloMat);
-    this.occludableMaterials.push(haloMat);
-    this.occludableMeshes.push(this.selectionHalo);
 
     // Floating planet name badge
     this.nameCard = new xb.UICard({
@@ -254,19 +249,6 @@ export class PlanetObject extends xb.Script {
     this.planetAnchor.add(this.nameCard);
 
     this.updateOrbitPosition();
-  }
-
-  applyDepthOcclusion(depth?: xb.Depth): void {
-    if (!depth || this.occlusionApplied) return;
-    this.occlusionApplied = true;
-    for (const obj of this.occludableMeshes) {
-      obj.layers.enable(xb.OCCLUDABLE_ITEMS_LAYER);
-    }
-    for (const mat of this.occludableMaterials) {
-      xb.OcclusionUtils.addOcclusionToMaterial(mat, (shader) => {
-        depth.occludableShaders.add(shader);
-      });
-    }
   }
 
   setNameVisible(visible: boolean): void {
@@ -324,7 +306,7 @@ export class PlanetObject extends xb.Script {
       this.selectionHalo.visible = false;
       mat.opacity = 0;
       planetMat.emissiveIntensity = 0.05;
-      this.orbitRingMesh.material.opacity = 0.3;
+      this.orbitRingMesh.material.opacity = 0.42;
     }
   }
 

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans');
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap');
 
 html,
 body {
@@ -7,18 +7,30 @@ body {
   padding: 0;
   overflow: hidden;
   font-family: 'Google Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  background-color: #000;
+  background-color: #040914;
   color: #fff;
   line-height: 24px;
   overscroll-behavior: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
 }
 
 body {
-  background-image: url('bg.svg');
+  background-image:
+    radial-gradient(circle at 50% 25%, rgba(45, 110, 220, 0.28), transparent 62%),
+    url('bg.svg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
+
 a {
   color: #ff0;
   text-decoration: none;
@@ -30,7 +42,6 @@ a:hover {
 
 button {
   cursor: pointer;
-  text-transform: uppercase;
   pointer-events: auto;
 }
 
@@ -49,18 +60,23 @@ button {
 
 #XRButtonWrapper {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   z-index: 10;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 2.5rem;
+  gap: 1.25rem;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem
+    max(1.75rem, env(safe-area-inset-bottom));
+  box-sizing: border-box;
   text-align: center;
   pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 38%,
+    rgba(10, 22, 48, 0.35),
+    rgba(3, 7, 16, 0.72)
+  );
 }
 
 #XRButtonWrapper > * {
@@ -68,52 +84,118 @@ button {
 }
 
 #XRButtonWrapper h1 {
-  font-weight: 400;
-  font-size: 2.5rem;
+  font-weight: 500;
+  font-size: clamp(1.9rem, 5vw, 2.75rem);
+  line-height: 1.15;
   margin: 0;
-  color: #fff;
-  letter-spacing: -0.02rem;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  color: #ffffff;
+  letter-spacing: -0.025em;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+#XRButtonWrapper h4 {
+  font-weight: 400;
+  font-size: clamp(0.95rem, 2.4vw, 1.08rem);
+  line-height: 1.5;
+  max-width: 34rem;
+  margin: 0 0 0.75rem;
+  color: rgba(226, 236, 255, 0.84);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
 }
 
 .XRButton {
-  background: linear-gradient(135deg, #d4e8ff 50%, #d0a8e3 100%);
-  color: #000;
-  border: none;
+  background: linear-gradient(135deg, #d8ebff 0%, #c6b8ff 55%, #dfbaf0 100%);
+  color: #09111f;
+  border: 1px solid rgba(255, 255, 255, 0.5);
   cursor: pointer;
   text-transform: none;
   border-radius: 9999px;
   font-family: 'Google Sans', sans-serif;
-  font-weight: 400;
-  font-size: 1.5rem;
+  font-weight: 500;
+  font-size: clamp(1.05rem, 2.8vw, 1.25rem);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 24px;
-  padding: 26px 48px;
-  min-width: 260px;
+  gap: 14px;
+  padding: 18px 34px;
+  min-width: min(82vw, 290px);
   transition:
     transform 0.2s ease,
-    box-shadow 0.2s ease;
-  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.15);
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 }
 
 .XRButton::after {
   content: '';
   display: block;
-  width: 28px;
-  height: 28px;
-  background: url("data:image/svg+xml,%3Csvg width='28' height='28' viewBox='0 0 28 28' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M13.9998 4.66699L12.3548 6.31199L18.8648 12.8337H4.6665V15.167H18.8648L12.3548 21.6887L13.9998 23.3337L23.3332 14.0003L13.9998 4.66699Z' fill='black'/%3E%3C/svg%3E")
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  background: url("data:image/svg+xml,%3Csvg width='28' height='28' viewBox='0 0 28 28' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M13.9998 4.66699L12.3548 6.31199L18.8648 12.8337H4.6665V15.167H18.8648L12.3548 21.6887L13.9998 23.3337L23.3332 14.0003L13.9998 4.66699Z' fill='%2309111f'/%3E%3C/svg%3E")
     no-repeat center center;
   background-size: contain;
 }
 
-.XRButton:hover {
-  transform: scale(1.02);
-  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.2);
-  opacity: 1;
+.XRButton:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.015);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
 }
 
-.XRButton:active {
+.XRButton:active:not(:disabled) {
   transform: scale(0.98);
+}
+
+.XRButton:disabled {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(226, 236, 255, 0.65);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.XRButton:disabled::after {
+  display: none;
+}
+
+.XRButtonError {
+  margin: 0.25rem 0 0;
+  padding: 0.85rem 1.15rem;
+  border-radius: 14px;
+  background: rgba(255, 92, 92, 0.16);
+  border: 1px solid rgba(255, 130, 130, 0.35);
+  color: #ffd9d9;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  backdrop-filter: blur(8px);
+}
+
+.xr-mobile-hint {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translate(-50%, -8px);
+  z-index: 25;
+  max-width: min(92vw, 440px);
+  padding: 10px 16px;
+  border-radius: 9999px;
+  background: rgba(9, 14, 28, 0.82);
+  border: 1px solid rgba(158, 203, 255, 0.28);
+  color: #e8f0ff;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.xr-mobile-hint.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }

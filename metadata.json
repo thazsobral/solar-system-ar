@@ -1,6 +1,6 @@
 {
   "name": "Sistema Solar XR",
   "description": "Simulador interativo de sistema planetário em escala de mesa em realidade mista.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["camera"],
   "majorCapabilities": []
 }
